@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adf-healthcare-self-001"
+		},
+		"LS_SQL_AZURE_password": {
+			"value": ""
+		},
+		"LS_ADLS_GEN2_properties_typeProperties_url": {
+			"value": "https://stpradeepachealthdev001.dfs.core.windows.net/"
+		},
+		"LS_SQL_AZURE_properties_typeProperties_server": {
+			"value": "sqldb-healthcare-dev.database.windows.net"
+		},
+		"LS_SQL_AZURE_properties_typeProperties_database": {
+			"value": "sql-healthcare-dev"
+		},
+		"LS_SQL_AZURE_properties_typeProperties_userName": {
+			"value": "sqladminuser"
+		}
+	}
+}
