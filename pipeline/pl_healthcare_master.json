@@ -40,7 +40,7 @@
 					{
 						"activity": "Lookup_ingestion_config",
 						"dependencyConditions": [
-							"Completed"
+							"Succeeded"
 						]
 					}
 				],
@@ -68,7 +68,7 @@
 								"parameters": {
 									"p_schema_name": "@item().source_schema",
 									"p_table_name": {
-										"value": "@item.source_table",
+										"value": "@item().source_table",
 										"type": "Expression"
 									},
 									"p_container": {
