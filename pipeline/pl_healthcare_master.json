@@ -1,0 +1,91 @@
+{
+	"name": "pl_healthcare_master",
+	"properties": {
+		"description": "Metadata driven healthcare ingestion",
+		"activities": [
+			{
+				"name": "Lookup_ingestion_config",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": "select * from dbo.ingestion_config where is_active =1 and load_type = 'FULL'",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_DYNAMIC_SQL",
+						"type": "DatasetReference",
+						"parameters": {
+							"ds_schema_name": "dbo",
+							"ds_table_name": "patients"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEach_Table",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup_ingestion_config",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup_ingestion_config').output.value",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "Execute_Dynamic_Load",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "pl_healthcare_dynamicload",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"p_schema_name": "@item().source_schema",
+									"p_table_name": {
+										"value": "@item.source_table",
+										"type": "Expression"
+									},
+									"p_container": {
+										"value": "@item().target_container",
+										"type": "Expression"
+									},
+									"p_base_directory": {
+										"value": "@item().target_directory",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"annotations": []
+	}
+}
