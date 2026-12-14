@@ -59,6 +59,7 @@
 							"policy": {
 								"secureInput": false
 							},
+							"userProperties": [],
 							"typeProperties": {
 								"pipeline": {
 									"referenceName": "pl_healthcare_dynamicload",
@@ -66,7 +67,10 @@
 								},
 								"waitOnCompletion": true,
 								"parameters": {
-									"p_schema_name": "@item().source_schema",
+									"p_schema_name": {
+										"value": "@item().source_schema",
+										"type": "Expression"
+									},
 									"p_table_name": {
 										"value": "@item().source_table",
 										"type": "Expression"
