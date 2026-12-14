@@ -1,0 +1,100 @@
+{
+	"name": "pl_healthcare_dynamicload",
+	"properties": {
+		"activities": [
+			{
+				"name": "Copy_dynamic_SQL_to_bronze",
+				"description": "Reusable SQL to ADLS ingestion",
+				"type": "Copy",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "DS_DYNAMIC_SQL",
+						"type": "DatasetReference",
+						"parameters": {
+							"ds_schema_name": "@pipeline().parameters.p_schema_name",
+							"ds_table_name": {
+								"value": "@pipeline().parameters.p_table_name",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_DYNAMIC_ADLS",
+						"type": "DatasetReference",
+						"parameters": {
+							"ds_container": {
+								"value": "@pipeline().parameters.p_container",
+								"type": "Expression"
+							},
+							"ds_directory": {
+								"value": "@concat(pipeline().parameters.p_base_directory,'/',pipeline().parameters.p_table_name)",
+								"type": "Expression"
+							},
+							"ds_filename": {
+								"value": "@concat(pipeline().parameters.p_table_name,'.parquet')",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			}
+		],
+		"parameters": {
+			"p_schema_name": {
+				"type": "string",
+				"defaultValue": "dbo"
+			},
+			"p_table_name": {
+				"type": "string",
+				"defaultValue": "patients"
+			},
+			"p_container": {
+				"type": "string",
+				"defaultValue": "bronze"
+			},
+			"p_base_directory": {
+				"type": "string",
+				"defaultValue": "healthcare"
+			}
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-12-14T15:55:49Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

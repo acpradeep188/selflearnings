@@ -1,0 +1,17 @@
+{
+	"name": "LS_SQL_AZURE",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "sqldb-healthcare-dev.database.windows.net",
+			"database": "sql-healthcare-dev",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "sqladminuser",
+			"encryptedCredential": "ew0KICAiVmVyc2lvbiI6ICIyMDE3LTExLTMwIiwNCiAgIlByb3RlY3Rpb25Nb2RlIjogIktleSIsDQogICJTZWNyZXRDb250ZW50VHlwZSI6ICJQbGFpbnRleHQiLA0KICAiQ3JlZGVudGlhbElkIjogIkRBVEFGQUNUT1JZQEFBMDlBQUMxLTg4NjEtNDBFRi05RDM3LURCRUE0NUUzOUQ0OF81YjhhMjJlMS0wNjYzLTRmYTgtYTI2My00NzQ3NDBlMTUxMzYiDQp9"
+		}
+	}
+}

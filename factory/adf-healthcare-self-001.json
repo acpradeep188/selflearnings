@@ -1,0 +1,16 @@
+{
+	"name": "adf-healthcare-self-001",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "centralindia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "af1b0d41-3d4a-4376-be35-a96eaf8571fd",
+		"tenantId": "05f673fd-ad32-4a00-9d93-818f1ec1a31d"
+	}
+}

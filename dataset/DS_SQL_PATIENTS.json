@@ -1,0 +1,45 @@
+{
+	"name": "DS_SQL_PATIENTS",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_SQL_AZURE",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "patient_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "patient_name",
+				"type": "varchar"
+			},
+			{
+				"name": "age",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "gender",
+				"type": "varchar"
+			},
+			{
+				"name": "city",
+				"type": "varchar"
+			},
+			{
+				"name": "updated_at",
+				"type": "datetime2",
+				"scale": 7
+			}
+		],
+		"typeProperties": {
+			"schema": "dbo",
+			"table": "patients"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

@@ -1,0 +1,12 @@
+{
+	"name": "LS_ADLS_GEN2",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"description": "Healthcare Data Lake connection",
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://stpradeepachealthdev001.dfs.core.windows.net/"
+		}
+	}
+}

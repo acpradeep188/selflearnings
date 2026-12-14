@@ -1,0 +1,33 @@
+{
+	"name": "DS_DYNAMIC_SQL",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_SQL_AZURE",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"ds_schema_name": {
+				"type": "string",
+				"defaultValue": "dbo"
+			},
+			"ds_table_name": {
+				"type": "string",
+				"defaultValue": "patients"
+			}
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": {
+				"value": "@dataset().ds_schema_name",
+				"type": "Expression"
+			},
+			"table": {
+				"value": "@dataset().ds_table_name",
+				"type": "Expression"
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}
