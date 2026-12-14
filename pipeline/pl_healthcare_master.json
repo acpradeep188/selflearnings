@@ -18,7 +18,7 @@
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
-						"sqlReaderQuery": "select * from dbo.ingestion_config where is_active =1 and load_type = 'FULL'",
+						"sqlReaderQuery": "SELECT *\nFROM dbo.ingestion_config\nWHERE is_active = 1\nAND load_type = 'FULL'\nORDER BY config_id;",
 						"queryTimeout": "02:00:00",
 						"partitionOption": "None"
 					},
@@ -27,7 +27,7 @@
 						"type": "DatasetReference",
 						"parameters": {
 							"ds_schema_name": "dbo",
-							"ds_table_name": "patients"
+							"ds_table_name": "ingestion_config"
 						}
 					},
 					"firstRowOnly": false
