@@ -6,7 +6,14 @@
 				"name": "Copy_dynamic_SQL_to_bronze",
 				"description": "Reusable SQL to ADLS ingestion",
 				"type": "Copy",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "SP_audit_start",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 0,
@@ -73,6 +80,71 @@
 						}
 					}
 				]
+			},
+			{
+				"name": "SP_audit_start",
+				"description": "Insert ingestion audit record",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[usp_audit_start]",
+					"storedProcedureParameters": {
+						"load_type": {
+							"value": {
+								"value": "FULL",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"pipeline_name": {
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"source_schema": {
+							"value": {
+								"value": "@pipeline().parameters.p_schema_name",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"source_table": {
+							"value": {
+								"value": "@pipeline().parameters.p_table_name",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"target_path": {
+							"value": {
+								"value": "@concat(pipeline().parameters.p_container,'/',pipeline().parameters.p_base_directory,'/',pipeline().parameters.p_table_name)",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_SQL_AZURE",
+					"type": "LinkedServiceReference"
+				}
 			}
 		],
 		"parameters": {
