@@ -145,6 +145,86 @@
 					"referenceName": "LS_SQL_AZURE",
 					"type": "LinkedServiceReference"
 				}
+			},
+			{
+				"name": "SP_audit_failure",
+				"description": "Capture ingestion failure details",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "Copy_dynamic_SQL_to_bronze",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[usp_audit_failure]",
+					"storedProcedureParameters": {
+						"@activity('Copy_dynamic_SQL_to_bronze').error.message": {
+							"value": "",
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": "",
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_SQL_AZURE",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "SP_audit_success",
+				"description": "Success activities capture",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "Copy_dynamic_SQL_to_bronze",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[usp_audit_success]",
+					"storedProcedureParameters": {
+						"@pipeline().RunId": {
+							"value": "",
+							"type": "String"
+						},
+						"@activity('Copy_dynamic_SQL_to_bronze').output.rowsRead": {
+							"value": "",
+							"type": "Int64"
+						},
+						"@activity('Copy_dynamic_SQL_to_bronze').output.rowsCopied": {
+							"value": "",
+							"type": "Int64"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_SQL_AZURE",
+					"type": "LinkedServiceReference"
+				}
 			}
 		],
 		"parameters": {
