@@ -169,7 +169,7 @@
 				"typeProperties": {
 					"storedProcedureName": "[dbo].[usp_audit_failure]",
 					"storedProcedureParameters": {
-						"@activity('Copy_dynamic_SQL_to_bronze').error.message": {
+						"error_message": {
 							"value": "",
 							"type": "String"
 						},
