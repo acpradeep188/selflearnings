@@ -1,0 +1,94 @@
+{
+	"name": "pl_audit_reconciliation",
+	"properties": {
+		"description": "Automated audit and stale reconciliation",
+		"activities": [
+			{
+				"name": "Lookup_Stale_runs",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": "SELECT\n    audit_id,\n    pipeline_run_id,\n    pipeline_name,\n    source_table,\n    start_time,\n    status\nFROM dbo.ingestion_audit\nWHERE status = 'RUNNING'\nAND start_time < DATEADD(\n    MINUTE, -30, SYSUTCDATETIME()\n);",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_DYNAMIC_SQL",
+						"type": "DatasetReference",
+						"parameters": {
+							"ds_schema_name": "dbo",
+							"ds_table_name": "ingestion_audit"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEachStaleruns",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup_Stale_runs",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup_Stale_Runs').output.value",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "Web_Get_Pipeline_status",
+							"type": "WebActivity",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataFactory/factories/{factoryName}/pipelineruns/{runId}?api-version=2018-06-01",
+								"authentication": {
+									"type": "MSI",
+									"resource": "https://management.azure.com/"
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"p_subscription_id": {
+				"type": "string"
+			},
+			"p_resource_group": {
+				"type": "string"
+			},
+			"p_factory_name": {
+				"type": "string",
+				"defaultValue": "adf-healthcare-self-001"
+			}
+		},
+		"annotations": []
+	}
+}
