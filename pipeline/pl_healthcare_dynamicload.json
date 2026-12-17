@@ -169,11 +169,11 @@
 				"typeProperties": {
 					"storedProcedureName": "[dbo].[usp_audit_failure]",
 					"storedProcedureParameters": {
-						"error_message": {
+						"@activity('Copy_dynamic_SQL_to_bronze').error.message": {
 							"value": "",
 							"type": "String"
 						},
-						"pipeline_run_id": {
+						"@pipeline().RunId": {
 							"value": "",
 							"type": "String"
 						}
