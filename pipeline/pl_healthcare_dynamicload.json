@@ -225,6 +225,23 @@
 					"referenceName": "LS_SQL_AZURE",
 					"type": "LinkedServiceReference"
 				}
+			},
+			{
+				"name": "Fail_Copy",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "SP_audit_failure",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "@concat('Ingestion failed for table: ',pipeline().parameters.p_table_name,' | Error: ',activity('Copy_dynamic_SQL_to_bronze').error.message)",
+					"errorCode": "INGESTION_FAILED"
+				}
 			}
 		],
 		"parameters": {
