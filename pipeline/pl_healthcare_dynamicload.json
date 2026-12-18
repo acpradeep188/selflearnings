@@ -1,7 +1,70 @@
 {
 	"name": "pl_healthcare_dynamicload",
 	"properties": {
+		"description": "Reusable healthcare ingestion pipeline with audit logging and failure handling",
 		"activities": [
+			{
+				"name": "SP_audit_start",
+				"description": "Insert ingestion audit record",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[usp_audit_start]",
+					"storedProcedureParameters": {
+						"load_type": {
+							"value": "FULL",
+							"type": "String"
+						},
+						"pipeline_name": {
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"source_schema": {
+							"value": {
+								"value": "@pipeline().parameters.p_schema_name",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"source_table": {
+							"value": {
+								"value": "@pipeline().parameters.p_table_name",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"target_path": {
+							"value": {
+								"value": "@concat(pipeline().parameters.p_container,'/',pipeline().parameters.p_base_directory,'/',pipeline().parameters.p_table_name,'/',pipeline().parameters.p_table_name,'.parquet')",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_SQL_AZURE",
+					"type": "LinkedServiceReference"
+				}
+			},
 			{
 				"name": "Copy_dynamic_SQL_to_bronze",
 				"description": "Reusable SQL to ADLS ingestion",
@@ -38,6 +101,7 @@
 						}
 					},
 					"enableStaging": false,
+					"parallelCopies": 1,
 					"translator": {
 						"type": "TabularTranslator",
 						"typeConversion": true,
@@ -52,7 +116,10 @@
 						"referenceName": "DS_DYNAMIC_SQL",
 						"type": "DatasetReference",
 						"parameters": {
-							"ds_schema_name": "@pipeline().parameters.p_schema_name",
+							"ds_schema_name": {
+								"value": "@pipeline().parameters.p_schema_name",
+								"type": "Expression"
+							},
 							"ds_table_name": {
 								"value": "@pipeline().parameters.p_table_name",
 								"type": "Expression"
@@ -82,10 +149,17 @@
 				]
 			},
 			{
-				"name": "SP_audit_start",
-				"description": "Insert ingestion audit record",
+				"name": "SP_audit_success",
+				"description": "Update successful ingestion audit record",
 				"type": "SqlServerStoredProcedure",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "Copy_dynamic_SQL_to_bronze",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 0,
@@ -95,22 +169,8 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"storedProcedureName": "[dbo].[usp_audit_start]",
+					"storedProcedureName": "[dbo].[usp_audit_success]",
 					"storedProcedureParameters": {
-						"load_type": {
-							"value": {
-								"value": "FULL",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
-						"pipeline_name": {
-							"value": {
-								"value": "@pipeline().Pipeline",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
 						"pipeline_run_id": {
 							"value": {
 								"value": "@pipeline().RunId",
@@ -118,23 +178,60 @@
 							},
 							"type": "String"
 						},
-						"source_schema": {
+						"rows_read": {
 							"value": {
-								"value": "@pipeline().parameters.p_schema_name",
+								"value": "@activity('Copy_dynamic_SQL_to_bronze').output.rowsRead",
+								"type": "Expression"
+							},
+							"type": "Int64"
+						},
+						"rows_written": {
+							"value": {
+								"value": "@activity('Copy_dynamic_SQL_to_bronze').output.rowsCopied",
+								"type": "Expression"
+							},
+							"type": "Int64"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_SQL_AZURE",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "SP_audit_failure",
+				"description": "Capture ingestion failure details",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "Copy_dynamic_SQL_to_bronze",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[usp_audit_failure]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
-						"source_table": {
+						"error_message": {
 							"value": {
-								"value": "@pipeline().parameters.p_table_name",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
-						"target_path": {
-							"value": {
-								"value": "@concat(pipeline().parameters.p_container,'/',pipeline().parameters.p_base_directory,'/',pipeline().parameters.p_table_name)",
+								"value": "@activity('Copy_dynamic_SQL_to_bronze').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -144,6 +241,27 @@
 				"linkedServiceName": {
 					"referenceName": "LS_SQL_AZURE",
 					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Fail_Copy",
+				"description": "Propagate ingestion failure to master pipeline",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "SP_audit_failure",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('Ingestion failed for table: ',pipeline().parameters.p_table_name,' | Error: ',activity('Copy_dynamic_SQL_to_bronze').error.message)",
+						"type": "Expression"
+					},
+					"errorCode": "INGESTION_FAILED"
 				}
 			}
 		],
@@ -165,8 +283,7 @@
 				"defaultValue": "healthcare"
 			}
 		},
-		"annotations": [],
-		"lastPublishTime": "2026-12-14T15:55:49Z"
+		"annotations": []
 	},
 	"type": "Microsoft.DataFactory/factories/pipelines"
 }
